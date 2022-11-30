@@ -21,6 +21,6 @@
 
 ## [Task 3](Task3)
 * Spark
-  * [Example Code for Generating Primes with Java](Task3/SparkPrimeNumbers)
-  * [Building a project with maven](Task3/SparkJobs)
-  * [Calculating Primes from 0 to $`10^9`$ with spark](Task3/Spark-Primes)
+  * [Example Code for Generating Primes with Java](https://github.com/SColibri/Data-mining-TUM/wiki/SparkPrimeNumbers)
+  * [Building a project with maven](https://github.com/SColibri/Data-mining-TUM/wiki/SparkJobs)
+  * [Calculating Primes from 0 to $`10^9`$ with spark](https://github.com/SColibri/Data-mining-TUM/wiki/Spark-Primes)
