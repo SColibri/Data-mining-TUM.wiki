@@ -1,6 +1,6 @@
 ## Task 1
 * #### Virtual Machines
-  * [Starting VM Instance](Task1/VMSetup)
+  * [Starting VM Instance](VMSetup)
   * [Setting up 1 master and 2 slaves](Task1/MasterAndSlaves)
 * #### Hadoop
   * [Installing Hadoop](Task1/InstallingHadoop)
