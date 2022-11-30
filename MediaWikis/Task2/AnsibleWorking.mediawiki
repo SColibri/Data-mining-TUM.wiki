@@ -1,0 +1,174 @@
+<span id="ansible"></span>
+= Ansible =
+
+A simplified tutorial for lrz can be found [https://doku.lrz.de/download/attachments/107348029/20220422_Introduction_to_LRZ_CC.pdf?version=1&modificationDate=1650625323573&api=v2 here], but this is not that helpful.
+
+Books: - [https://pepa.holla.cz/wp-content/uploads/2016/12/Ansible.pdf Ansible begin]
+
+Video tutorials: - [https://www.youtube.com/watch?v=IkU72MFzbi4 Video_01]
+
+<span id="creating-a-heat-file"></span>
+== Creating a heat file ==
+
+<span id="loading-heat-files"></span>
+== Loading Heat files ==
+
+To load heat files go to <code>Orchestration &gt; Stacks</code>
+
+[[File:Uploads-8a128ee528c0d70cc04ac620fa4d14ae-image.png|border|1000px]]
+
+Click on Launch stack and upload the heat file to execute:
+
+[[File:Uploads-d25a9cdfc9d9dd20bfaad19042237fa3-image.png|border|750px]]
+
+<span id="create-instance"></span>
+= Create instance =
+
+To create a new instance it is necessary to manually create a volume beforehand and after creating the volume we can then create a new instance:
+
+<span id="create-heat-file-.yml"></span>
+== Create Heat file .yml ==
+
+Here we use the example from [https://doku.lrz.de/display/PUBLIC/Heat+Orchestration lrz] and take it apart
+
+<span id="header"></span>
+==== Header ====
+
+The header of the file should always define the template version
+
+<pre>
+heat_template_version: queens
+description: Launch a server
+</pre>
+<span id="create-new-volume"></span>
+==== Create new volume ====
+
+Here we create a new volume using an ubuntu image
+
+<pre>
+resources:
+  volume:
+    type: OS::Cinder::Volume
+    properties:
+      name: Master_Volume # Name of volume
+      image: Ubuntu-20.04-LTS-focal # Image name
+      size: 20 # Volume size
+</pre>
+<span id="create-new-instance"></span>
+==== Create new instance ====
+
+Now we create a new instancce as follows
+
+<pre>
+  server:
+    type: OS::Nova::Server
+    depends_on: volume
+    properties:
+      name: master_node # Instance name
+      flavor: lrz.small # Instance size
+      key_name: UbuntuKey # ssh key name
+      block_device_mapping_v2:
+        - volume_id: { get_resource: volume } # refers to the previous created volume
+      networks:
+        - network: MWN # network type we can also use internet
+</pre>
+<span id="use-yaml-variables-for-defining-parameters"></span>
+==== Use yaml variables for defining parameters ====
+
+You can set variables in yaml as follows (more bout yaml [https://www.javatpoint.com/yaml-data-types data types]):
+
+<pre>
+parameters: # set parameter list
+  var_name: # Variable name (set any name here)
+    type: string # Variable data type 
+    default: myserver # value, if default valuse is not set, the webUI will prompt the user for it
+</pre>
+and for calling a parameter you would set it with:
+
+<pre>
+    property_to_set: { get_param: var_name }
+
+</pre>
+<span id="also-read"></span>
+== Also read ==
+
+* [[Ansible_attachFloatingIP.md|How to attach a floating number]]
+
+<span id="ansible-attach-floating-ip"></span>
+= Ansible attach floating IP =
+
+<span id="floating-point-section"></span>
+== Floating Point section ==
+
+For ease of use we first add a parameter list in our file and add the network variable:
+
+<pre>
+parameters:
+  network:
+    type: string
+    default: MWN
+</pre>
+<span id="create-floating-ip"></span>
+=== Create floating IP ===
+
+To create a floating IP we use the command:
+
+<pre>
+  floating_ip:
+    type: OS::Neutron::FloatingIP
+    properties:
+      floating_network: { list_join: ['', [{ get_param: network }, '_pool']] }
+</pre>
+<span id="associate-the-floating-point"></span>
+=== Associate the floating point ===
+
+The following code associates the floating IP
+
+<pre>
+  floating_ip_association:
+    type: OS::Neutron::FloatingIPAssociation
+    depends_on:
+      - server
+      - floating_ip
+    properties:
+      floatingip_id: { get_resource: floating_ip }
+      port_id: { get_attr: [server, addresses, { get_param: network }, 0, port] }
+</pre>
+<span id="also-read"></span>
+== Also read ==
+
+* [[Ansible_createInstance.md|How to create a instance]]
+
+<span id="deploy-software-configuration"></span>
+= Deploy software configuration =
+
+<span id="create-resource-using-osheatsoftwareconfig"></span>
+== Create resource using OS::HEAT::SoftwareConfig ==
+
+Install using bash code, the following code is an example for installing java 8:
+
+<pre>
+# dependencies installation
+java_install:
+    type: OS::Heat::SoftwareConfig
+    properties:
+        group: ungrouped
+        config: |
+        #!/usr/bin/bash
+        sudo apt -y update
+        sudo apt -y install openjdk-8-jdk openjdk-8-jre
+</pre>
+<span id="run-configurations-using-osheatmultiparmime"></span>
+== Run configurations using OS::HEAT::MultiparMime ==
+
+You can use the OS::HEAT::MultiparMime for running multiple commands in one instruction set, example:
+
+<pre>
+m_server_init:
+    type: OS::Heat::MultipartMime
+    properties:
+      parts:
+      - config: {get_resource: java_install}
+      - config: {get_resource: other1_install}
+      - config: {get_resource: Other2_install}
+</pre>

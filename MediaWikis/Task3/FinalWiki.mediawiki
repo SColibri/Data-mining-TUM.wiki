@@ -1,0 +1,79 @@
+==Spark Jobs==
+
+=== Downloading Wiki ===
+To download the wiki database we can refer to the official page [https://dumps.wikimedia.org/enwiki/20221101/| here] or if you want to work with a better format like JSON you can follow the guide from [https://huggingface.co/datasets/wikipedia| Parser from hell :)].
+
+==== Python code =====
+<pre>
+from datasets import load_dataset
+
+load_dataset("wikipedia", language="en", date="20221101", beam_runner="SparkRunner")
+</pre>
+
+==== Run python script using spark ====
+<pre>
+spark-submit --deploy-mode client script.py
+</pre>
+
+<span id="example-code-for-calculating-primes"></span>
+= Example code for calculating primes =
+== Java ==
+
+The bellow example was found from this [https://www.jofre.de/?p=1466 article]
+
+<pre>
+import org.apache.spark.api.java.function.MapFunction;
+import org.apache.spark.sql.Dataset;
+import org.apache.spark.sql.Encoders;
+import org.apache.spark.sql.SparkSession;
+import scala.Tuple2;
+ 
+public class Main {
+ 
+  private static boolean isPrime(long n) {
+    for (long i = 2; 2 * i < n; i++) {
+      if (n % i == 0) {
+        return false;
+      }
+    }
+    return true;
+  }
+ 
+  public static void main(String[] args) {
+    SparkSession spark = SparkSession.builder().appName("PrimeApp").getOrCreate();
+    Dataset<Tuple2<Long, Boolean>> rnd = spark.range(0L, 1000000L).map(
+      (MapFunction<Long, Tuple2<Long, Boolean>>) x -> new Tuple2<Long, Boolean>(x, isPrime(x)), Encoders.tuple(Encoders.LONG(), Encoders.BOOLEAN()));
+    rnd.show(false);
+    spark.stop();
+  }
+ 
+}
+</pre>
+The above code checks if a number n is divisible by any number from 2 up to n/2. If it is not, then it’s a prime number.
+
+== Scala ==
+== Python ==
+== Sorting ==
+
+For this week’s tasks we also save the 50th to 100th prime. For this we can use bash commands on the file containing the primes:
+
+<pre>
+# sort numbers from a file
+-cat 'filename' | sort -n
+
+#  sort and get 50th to 100th number
+-cat 'filename' | sort -n | sed -n '50,100p'
+</pre>
+
+= Submit tasks to spark =
+<pre>
+spark-submit --deploy-mode client --num-executors 3 <filenametoexecute>
+</pre>
+
+= Prime numbers =
+
+Time table
+
+= Word Count =
+
+Time table

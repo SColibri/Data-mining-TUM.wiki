@@ -1,0 +1,252 @@
+<span id="overview-of-guides"></span>
+= Overview of guides =
+
+<span id="official-documetnation"></span>
+* [https://spark.apache.org/docs/latest/running-on-yarn.html Official documetnation] 
+
+<span id="spark-installation-on-ubuntu"></span>
+* [https://sparkbyexamples.com/spark/spark-installation-on-linux-ubuntu/ Spark Installation on Ubuntu] 
+
+<span id="spark-setup-on-yarn-cluster"></span>
+* [https://sparkbyexamples.com/spark/spark-setup-on-hadoop-yarn/ Spark setup on Yarn Cluster] 
+
+<span id="installing-spark"></span>
+= Installing Spark =
+
+<span id="preqrequisites"></span>
+== Preqrequisites: ==
+
+=== Install Hadoop ===
+Covered in previous week's task
+=== Install Yarn ===
+Should come with the installation of hadoop
+
+<span id="configure-yarn"></span>
+=== Configure yarn ===
+
+On <code>yarn-site.xml</code> file, configure default node manager memory, yarn scheduler minimum, and maximum memory configurations.
+
+<pre>
+<property>
+    <name>yarn.nodemanager.resource.memory-mb</name>
+    <value>1536</value>
+</property>
+<property>
+    <name>yarn.scheduler.maximum-allocation-mb</name>
+    <value>1536</value>
+</property>
+<property>
+    <name>yarn.scheduler.minimum-allocation-mb</name>
+    <value>128</value>
+</property>
+<property>
+    <name>yarn.nodemanager.vmem-check-enabled</name>
+    <value>false</value>
+</property>
+</pre>
+
+Configure <code>mapred-site.xml</code> file
+<pre>
+<property>
+    <name>yarn.app.mapreduce.am.resource.mb</name>
+    <value>512</value>
+</property>
+<property>
+    <name>mapreduce.map.memory.mb</name>
+    <value>256</value>
+</property>
+<property>
+    <name>mapreduce.reduce.memory.mb</name>
+    <value>256</value>
+</property>
+<property>
+    <name>yarn.app.mapreduce.am.env</name>
+    <value>HADOOP_MAPRED_HOME=$HADOOP_MAPRED_HOME</value>
+</property>
+<property>
+    <name>mapreduce.map.env</name>
+    <value>HADOOP_MAPRED_HOME=$HADOOP_MAPRED_HOME</value>
+</property>
+<property>
+    <name>mapreduce.reduce.env</name>
+    <value>HADOOP_MAPRED_HOME=$HADOOP_MAPRED_HOME</value>
+</property>
+</pre>
+
+<span id="install-spark"></span>
+== Install Spark ==
+
+<blockquote>'''Note:''' Using [https://sparkbyexamples.com/spark/spark-setup-on-hadoop-yarn/ this tutorial]
+</blockquote>
+Running Spark on YARN requires a binary distribution of Spark, which can be downloaded [https://spark.apache.org/downloads.html here]
+
+Or run these commands:
+
+<pre>
+# Download Apache spark latest Version
+wget http://apache.claz.org/spark/spark-2.4.0/spark-2.4.0-bin-hadoop2.7.tgz
+
+#Unzip files and rename to spark
+tar -xzf spark-2.4.0-bin-hadoop2.7.tgz
+mv spark-2.4.0-bin-hadoop2.7 spark
+
+#Add spark environment variables to .bashrc or .profile file
+vi ~/.bashrc
+
+export HADOOP_CONF_DIR=$HADOOP_HOME/etc/hadoop
+export SPARK_HOME=/home/ubuntu/spark
+export PATH=$PATH:$SPARK_HOME/bin
+export LD_LIBRARY_PATH=$HADOOP_HOME/lib/native:$LD_LIBRARY_PATH
+
+#load env variables to the opened session by running following command
+source ~/.bashrc
+
+#Edit $SPARK_HOME/conf/spark-defaults.conf and set spark.master to yarn
+spark.master yarn
+spark.driver.memory 512m
+spark.yarn.am.memory 512m
+spark.executor.memory 512m
+</pre>
+To test the installation you can run the sample spark job:
+
+<pre>
+spark-submit --deploy-mode client --class org.apache.spark.examples.SparkPi $SPARK_HOME/examples/jars/spark-examples_2.11-2.4.0.jar 10
+</pre>
+<span id="launching-spark-on-yarn"></span>
+== Launching Spark on YARN ==
+
+To launch a Spark application in cluster mode:
+
+<pre>$ ./bin/spark-submit --class path.to.your.Class --master yarn --deploy-mode cluster [options] &lt;app jar&gt; [app options]</pre>
+
+<pre>
+$ ./bin/spark-submit --class org.apache.spark.examples.SparkPi \
+--master yarn \
+--deploy-mode cluster \
+--driver-memory 4g \
+--executor-memory 2g \
+--executor-cores 1 \
+--queue thequeue \
+examples/jars/spark-examples*.jar \
+10
+</pre>
+
+To launch a Spark application in '''client''' mode replace <code>--deploy-mode cluster</code> with <code>--deploy-modeclient</code>
+
+<span id="adding-other-jars"></span>
+== Adding Other JARs ==
+
+<blockquote>In cluster mode, the driver runs on a different machine than the client, so SparkContext.addJar won’t work out of the box with files that are local to the client. To make files on the client available to SparkContext.addJar, include them with the –jars option in the launch command.
+</blockquote>
+<syntaxhighlight lang="bash">$ ./bin/spark-submit --class my.main.Class \
+    --master yarn \
+    --deploy-mode cluster \
+    --jars my-other-jar.jar,my-other-other-jar.jar \
+    my-main-jar.jar \
+    app_arg1 app_arg2</syntaxhighlight>
+
+
+<span id="general"></span>
+= Installation with different languages =
+
+'''Supported languages''' 
+* Python :
+<pre>pip install pyspark
+pyspark</pre>
+<pre>df = spark.read.json("logs.json")
+df.where("age > 21").select("name.first").show()</pre>
+
+* SQL :
+<pre>$ docker run -it --rm apache/spark /opt/spark/bin/spark-sql
+
+spark-sql&gt;</pre>
+<pre>SELECT
+  name.first AS first_name,
+  name.last AS last_name,
+  age
+FROM json.`logs.json`
+  WHERE age > 21;</pre>
+  
+* Scala :
+<pre>$ docker run -it --rm apache/spark /opt/spark/bin/spark-shell
+
+scala&gt;</pre>
+<pre>val df = spark.read.json("logs.json")
+df.where("age > 21")
+  .select("name.first").show()</pre>
+  
+* Java
+<pre>Dataset df = spark.read().json("logs.json");
+df.where("age > 21")
+  .select("name.first").show();</pre>
+* R
+
+<pre>df <- read.json(path = "logs.json")
+df <- filter(df, df$age > 21)
+head(select(df, df$name.first))</pre>
+
+[https://spark.apache.org/docs/latest/cluster-overview.html '''Spark cluster mode overview''']
+
+[https://spark.apache.org/docs/latest/running-on-yarn.html '''Launching on a cluster: Hadoop YARN''']
+
+<span id="cluster-mode-overview"></span>
+= Cluster Mode Overview =
+
+[[File:https://spark.apache.org/docs/latest/img/cluster-overview.png|thumb|none|alt=cluster mode image|cluster mode image]]
+
+<blockquote>Specifically, to run on a cluster, the SparkContext can connect to several types of cluster managers (either Spark’s own standalone cluster manager, Mesos, YARN or Kubernetes), which allocate resources across applications.
+</blockquote>
+<span id="supported-cluster-managers"></span>
+== Supported cluster managers ==
+
+* [https://spark.apache.org/docs/latest/running-on-yarn.html Hadoop YARN] Resource manager for Hadoop 2 and 3
+* [https://spark.apache.org/docs/latest/running-on-mesos.html Apache Mesos (Deprecated)] General cluster manager that can also run Hadoop MapReduce
+
+<span id="application-submission-guide"></span>
+== Application Submission [https://spark.apache.org/docs/latest/submitting-applications.html guide] ==
+
+<span id="monitoring-guide"></span>
+== Monitoring [https://spark.apache.org/docs/latest/monitoring.html guide] ==
+
+Each driver program has a web UI, typically on port 4040. <code>http://&lt;diver-node&gt;:4040</code>
+
+<span id="job-scheduling-guide"></span>
+== Job Scheduling [https://spark.apache.org/docs/latest/job-scheduling.html guide] ==
+
+<span id="glossary"></span>
+== Glossary ==
+
+{|
+!width="50%"| Term
+!width="50%"| Meaning
+|-
+| Application
+| User program built on Spark. Consists of ''driver program'' and ''executors'' on the cluster
+|-
+| Application jar
+| A jar containing the user’s Spark application. In some cases users will want to create an “uber jar” containing their application along with its dependencies. The user’s jar should never include Hadoop or Spark libraries, however, these will be added at runtime.
+|-
+| Driver Program
+| The process running the ''main()'' function of the application and creating the SparkContext
+|-
+| Cluster Manager
+| An external service for acquiring resources on the cluster (e.g. standalone manager, Mesos, YARN, Kubernetes)
+|-
+| Deploy mode
+| Distingquishes where the driver process runs: '''cluster''' mode launches the driver inside of the cluster, '''clinet''' mode launches the driver outside of the cluster
+|-
+| Worker node
+| Any node that can run application code insidet he cluster
+|-
+| Executor
+| A process launched for an application on a worker node that runs tasks and keeps data in memory or disk storage across them. Each application has it’s own executors
+|-
+| Task
+| Unit of work sent to one executor
+|-
+| Job
+| A parallel computation of multiple tasks that gets spawned from a Spark action ( ''save'', ''collect'' )
+|-
+| Stage
+| Each Job get’s divided into a smaller section of tasks
+|}
