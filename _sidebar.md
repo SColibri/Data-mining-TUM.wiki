@@ -1,3 +1,4 @@
+# [Troubleshooting](Troubleshooting)
 ## Task 1
 * #### Virtual Machines
   * [Starting VM Instance](https://github.com/SColibri/Data-mining-TUM/wiki/VMSetup)
@@ -16,8 +17,6 @@
 * #### Spark
   * [Preview](https://github.com/SColibri/Data-mining-TUM/wiki/Spark)
   * [Runnin Spark on YARN](https://github.com/SColibri/Data-mining-TUM/wiki/Running_Spark_On_YARN)
-
-### [Troubleshooting](Troubleshooting)
 
 ## [Task 3](Task3)
 * Spark
