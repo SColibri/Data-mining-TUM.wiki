@@ -1,7 +1,7 @@
 ## Task 1
 * #### Virtual Machines
   * [Starting VM Instance](https://github.com/SColibri/Data-mining-TUM/wiki/VMSetup)
-  * [Setting up 1 master and 2 slaves](Task1/MasterAndSlaves)
+  * [Setting up 1 master and 2 slaves](https://github.com/SColibri/Data-mining-TUM/wiki/MasterAndSlaves)
 * #### Hadoop
   * [Installing Hadoop](Task1/InstallingHadoop)
 
