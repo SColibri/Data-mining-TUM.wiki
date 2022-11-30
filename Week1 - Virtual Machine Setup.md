@@ -10,9 +10,9 @@ First step is to create all instances, for this we follow the instructions from 
 ![Instances](Instances-Setup.png)*This is how the instance tab should look like*
 
 
-### Configure master node
+## Configure master node
 
-#### installing some features 
+### installing some features 
 First make sure you have updated apt package manager
 
 ```bash
@@ -31,7 +31,7 @@ export JAVA_HOME=/usr/lib/jvm/java-8-openjdk-amd64
 
 Note: You have to install java and hadoop on all nodes.
 
-#### Configure hadoop
+### Configure hadoop
 All configurations can be found [here!](https://www.linode.com/docs/guides/how-to-install-and-set-up-hadoop-cluster/).
 
 After configuring hadoop, copy all configuration files using
@@ -141,7 +141,7 @@ SHUTDOWN_MSG: Shutting down NameNode at master/192.168.2.5
 </details>
 
 
-#### Run hadoop
+### Run hadoop
 
 You can initialize hadoop by executing the start-dfs.sh file. Because my ssh key configuration in hadoop is wrong I get the following error:
 
@@ -165,7 +165,7 @@ Starting secondary namenodes [master]
 master: ubuntu@master: Permission denied (publickey).
 ```
 
-### Installing Hadoop filesystem
+# Installing Hadoop filesystem
 A complete tutorial for setting up a cluster with three nodes can be found [here!](https://www.linode.com/docs/guides/how-to-install-and-set-up-hadoop-cluster/).
 
 To install hadoop on the master node on the master node we run the following commands:
@@ -176,10 +176,10 @@ tar -xzf hadoop-3.3.4.tar.gz
 mv hadoop-3.3.4 hadoop
 ```
 
-#### Warning: installation can take some time
+## Warning: installation can take some time
 ![hadoop](Installing_hadoop.png)
 
-### Add hadoop to PATH
+## Add hadoop to PATH
 Add hadoop to PATH in .bashrc file by adding the following commands:
 
 ```bash
