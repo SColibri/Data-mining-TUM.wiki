@@ -1,5 +1,11 @@
 {
   "Week1 - Virtual Machine Setup.md": {
     "Week1 - Virtual Machine Setup.mediawiki": "f34265f6"
+  },
+  "Week2 - Ansible and Spark.md": {
+    "Week2 - Ansible and Spark.mediawiki": "d7fe447a"
+  },
+  "Week3 - Hadoop and Spark - Setup.md": {
+    "Week3 - Hadoop and Spark - Setup.mediawiki": "c53155a6"
   }
 }

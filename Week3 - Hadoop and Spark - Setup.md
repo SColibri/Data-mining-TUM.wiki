@@ -8,6 +8,15 @@
 - [ ] Install Yarn
 
 # Configure yarn
+Make sure your resource manager is configured:
+```xml
+<property>
+    <name>yarn.resourcemanager.hostname</name>
+    <values>master</values>
+</property>
+```
+Here master must be set in `/etc/hosts` as `<STATI_IP_OF_CLUSTER> master`
+
 On `yarn-site.xml` file, configure default node manager memory, yarn scheduler minimum, and maximum memory configurations.
 <details>
 
@@ -243,53 +252,79 @@ Where:
 ### [Creating maven project](https://maven.apache.org/guides/getting-started/maven-in-five-minutes.html)
 
 # Example code for generating primes
-This is the modified version of group1's code to directly write the prime numbers in `numbers.txt`:
-```java
-package org.MyPrimes.app;
-
-import org.apache.spark.SparkConf;
-import org.apache.spark.api.java.JavaRDD;
-import org.apache.spark.api.java.JavaSparkContext;
-import scala.Tuple2;
-
-import java.io.FileWriter;
+## Java and Hadoop
+```bash
 import java.io.IOException;
+import java.io.File;
+import java.io.BufferedWriter;
+import java.io.FileWriter;
+import org.apache.hadoop.fs.*;
+import org.apache.hadoop.conf.*;
+import org.apache.hadoop.io.*;
+import org.apache.hadoop.mapred.*;
+import org.apache.hadoop.util.*;
 
-/**
- * Create file with primes
- *
- */
-public class App
+// Java program to display Prime numbers till N
+class PrimeNumber
 {
-private static boolean isPrime(int n) {
-//        int n_int = Integer.parseInt(n);
-        int n_int = n;
-        for (long i = 2; 2 * i <= n_int; i++) {
-            if (n_int % i == 0) {
-                return false;
+      //function to check if a given number is prime
+     static boolean isPrime(int n){
+          //since 0 and 1 is not prime return false.
+          if(n==1||n==0)return false;
+
+          //Run a loop from 2 to n-1
+          for(int i=2; i<n; i++){
+            // if the number is divisible by i, then n is not a prime number.
+                if(n%i==0)return false;
+          }
+          //otherwise, n is prime number.
+          return true;
+    }
+    // Driver code
+    public static void main (String[] args)
+    {
+        int N = 100;
+        //check for every number from 1 to N
+        try {
+        BufferedWriter writer = new BufferedWriter(new FileWriter(args[0]));
+        for(int i=1; i<=N; i++){
+            //check if current number is prime
+            if(isPrime(i)) {
+                System.out.print(i + " ");
+                writer.write(String.valueOf(i) + "\n");
             }
         }
-        return true;
+        writer.close();
+```
+
+
+
+## Java and Spark
+```bash
+import org.apache.spark.api.java.function.MapFunction;
+import org.apache.spark.sql.Dataset;
+import org.apache.spark.sql.Encoders;
+import org.apache.spark.sql.SparkSession;
+import scala.Tuple2;
+ 
+public class Main {
+ 
+  private static boolean isPrime(long n) {
+    for (long i = 2; 2 * i < n; i++) {
+      if (n % i == 0) {
+        return false;
+      }
     }
-
-    public static void main(String[] args) throws IOException {
-        SparkConf sparkConf = new SparkConf().setAppName("Prime Number App");
-        JavaSparkContext sparkContext = new JavaSparkContext(sparkConf);
-
-        FileWriter myWriter = new FileWriter("numbers.txt");
-        int NUM_SAMPLES = 1000000000;
-        for (int i = 0; i <= NUM_SAMPLES; i++) {
-            if (i % NUM_SAMPLES == 0){
-                System.out.println("Almost there!");
-            }
-            if ( isPrime( i ) ){
-                myWriter.write( String.valueOf(i) + '\n' );
-            }
-        }
-        myWriter.close();
-
-        JavaRDD<String> stringJavaRDD = sparkContext.textFile("file:///home/ubuntu/maven-projects/Spark-Primes/numbers.txt");
-    }
+    return true;
+  }
+ 
+  public static void main(String[] args) {
+    SparkSession spark = SparkSession.builder().appName("PrimeApp").getOrCreate();
+    Dataset<Tuple2<Long, Boolean>> rnd = spark.range(0L, 1000000L).map(
+      (MapFunction<Long, Tuple2<Long, Boolean>>) x -> new Tuple2<Long, Boolean>(x, isPrime(x)), Encoders.tuple(Encoders.LONG(), Encoders.BOOLEAN()));
+    rnd.show(false);
+    spark.stop();
+  }
+ 
 }
 ```
-Here the name of the application was chose as `My-Primes`.
